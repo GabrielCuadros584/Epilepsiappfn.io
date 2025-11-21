@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EpilepsiApp</title>
+    <meta name="description" content="Aplicación para el manejo y seguimiento de epilepsia">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        /* Variables de colores y estilos */
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b9ac4;
+            --accent-color: #e63946;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        /* Estilos generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark-color);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Layout principal */
+        .app-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Menú lateral */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: white;
+            transition: var(--transition);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transform: translateX(-100%);
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .logo h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-photo {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6b9ac4, #4a6fa5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .profile-photo:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-photo i {
+            font-size: 28px;
+            color: white;
+        }
+
+        .user-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            flex-grow: 1;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left-color: white;
+        }
+
+        .sidebar-menu i {
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        /* Contenido principal */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .main-content.with-sidebar {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+        }
+
+        .section {
+            display: none;
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--box-shadow);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section h2 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            font-size: 1.8rem;
+        }
+
+        /* Botón de emergencia */
+        .emergency-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4);
+            transition: var(--transition);
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1000;
+        }
+
+        .emergency-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.6);
+        }
+
+        .emergency-btn.small {
+            width: 60px;
+            height: 60px;
+            font-size: 10px;
+            bottom: 20px;
+            right: 20px;
+            display: none; /* Oculto por defecto */
+        }
+
+        .emergency-btn.small.visible {
+            display: flex; /* Visible cuando se añade la clase visible */
+        }
+
+        .emergency-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .emergency-btn.small .emergency-icon {
+            font-size: 18px;
+            margin-bottom: 3px;
+        }
+
+        /* Dashboard - Optimizado */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            text-align: center;
+            height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 2px solid transparent;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary-color);
+        }
+
+        .dashboard-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .dashboard-card .icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: var(--secondary-color);
+        }
+
+        .dashboard-card p {
+            font-size: 0.8rem;
+            color: #666;
+            display: none;
+        }
+
+        .emergency-card {
+            background: linear-gradient(135deg, #ffe6e6, #ffcccc);
+            border: 3px solid var(--accent-color);
+            grid-column: span 2;
+            height: 150px;
+        }
+
+        .emergency-card .icon {
+            color: var(--accent-color);
+            font-size: 40px;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+
+        /* Formularios */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(107, 154, 196, 0.1);
+        }
+
+        /* Listas y tablas */
+        .list-item {
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            padding: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .list-item:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .list-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .list-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--secondary-color);
+            font-size: 18px;
+            transition: var(--transition);
+            padding: 5px;
+        }
+
+        .list-actions button:hover {
+            color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Gráficos */
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            border: 2px dashed #dee2e6;
+        }
+
+        .report-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .report-option {
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .report-option:hover {
+            background-color: #e9ecef;
+            border-color: var(--secondary-color);
+            transform: translateY(-3px);
+        }
+
+        .report-option i {
+            font-size: 28px;
+            margin-bottom: 12px;
+            color: var(--secondary-color);
+        }
+
+        /* Contactos */
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .contact-card {
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .contact-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .contact-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.2rem;
+        }
+
+        .contact-card h3 i {
+            color: var(--secondary-color);
+        }
+
+        .contact-info {
+            margin-bottom: 20px;
+        }
+
+        .contact-info p {
+            margin-bottom: 8px;
+            padding: 5px 0;
+        }
+
+        /* Modal de emergencia */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 35px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            animation: modalAppear 0.3s ease;
+        }
+
+        @keyframes modalAppear {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal h3 {
+            color: var(--accent-color);
+            margin-bottom: 18px;
+            font-size: 1.4rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 220px;
+            }
+            
+            .main-content.with-sidebar {
+                margin-left: 220px;
+                width: calc(100% - 220px);
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar-header {
+                padding: 20px 10px;
+            }
+            
+            .logo h1, .user-name, .sidebar-footer {
+                display: none;
+            }
+            
+            .profile-photo {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .profile-photo i {
+                font-size: 20px;
+            }
+            
+            .sidebar-menu a span {
+                display: none;
+            }
+            
+            .sidebar-menu a {
+                justify-content: center;
+                padding: 15px 10px;
+            }
+            
+            .sidebar-menu i {
+                font-size: 1.3rem;
+            }
+            
+            .main-content.with-sidebar {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+                padding: 15px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .emergency-card {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .emergency-card {
+                grid-column: span 2;
+            }
+            
+            .main-content {
+                padding: 10px;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Menú lateral -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="40" height="40" viewBox="0 0 45 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22.5 8C16.5 8 11 11.5 11 16.5C11 19.5 13.5 22.5 17 23.5C18 26.5 20.5 28.5 22.5 28.5C24.5 28.5 27 26.5 28 23.5C31.5 22.5 34 19.5 34 16.5C34 11.5 28.5 8 22.5 8Z" fill="#4a6fa5" stroke="#3a5a85" stroke-width="1.5"/>
+                        <path d="M28 25C30.5 25 32.5 27 32.5 29.5C32.5 32 30.5 34 28 34C25.5 34 23.5 32 23.5 29.5C23.5 27 25.5 25 28 25Z" fill="#6b9ac4" stroke="#5a8ab4" stroke-width="1.2"/>
+                        <path d="M17 25C14.5 25 12.5 27 12.5 29.5C12.5 32 14.5 34 17 34C19.5 34 21.5 32 21.5 29.5C21.5 27 19.5 25 17 25Z" fill="#6b9ac4" stroke="#5a8ab4" stroke-width="1.2"/>
+                        <path d="M18 13C19 13 20 14 20 15C20 16 19 17 18 17C17 17 16 16 16 15C16 14 17 13 18 13Z" fill="#8bb5d9"/>
+                        <path d="M25 13C26 13 27 14 27 15C27 16 26 17 25 17C24 17 23 16 23 15C23 14 24 13 25 13Z" fill="#8bb5d9"/>
+                        <path d="M20 19C21 19 22 20 22 21C22 22 21 23 20 23C19 23 18 22 18 21C18 20 19 19 20 19Z" fill="#8bb5d9"/>
+                        <path d="M16 20C17 20 18 21 18 22C18 23 17 24 16 24C15 24 14 23 14 22C14 21 15 20 16 20Z" fill="#8bb5d9"/>
+                        <path d="M27 20C28 20 29 21 29 22C29 23 28 24 27 24C26 24 25 23 25 22C25 21 26 20 27 20Z" fill="#8bb5d9"/>
+                        <path d="M28 30.5C28.5523 30.5 29 30.0523 29 29.5C29 28.9477 28.5523 28.5 28 28.5C27.4477 28.5 27 28.9477 27 29.5C27 30.0523 27.4477 30.5 28 30.5Z" fill="white"/>
+                        <path d="M17 30.5C17.5523 30.5 18 30.0523 18 29.5C18 28.9477 17.5523 28.5 17 28.5C16.4477 28.5 16 28.9477 16 29.5C16 30.0523 16.4477 30.5 17 30.5Z" fill="white"/>
+                    </svg>
+                    <h1>EpilepsiApp</h1>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="profile-photo" data-section="profile">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-name">María González</div>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="#" class="sidebar-link active" data-section="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Inicio</span>
+                </a></li>
+                <li><a href="#" class="sidebar-link" data-section="crisis">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Registrar Crisis</span>
+                </a></li>
+                <li><a href="#" class="sidebar-link" data-section="medication">
+                    <i class="fas fa-pills"></i>
+                    <span>Medicación</span>
+                </a></li>
+                <li><a href="#" class="sidebar-link" data-section="history">
+                    <i class="fas fa-history"></i>
+                    <span>Historial</span>
+                </a></li>
+                <li><a href="#" class="sidebar-link" data-section="statistics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Estadísticas</span>
+                </a></li>
+                <li><a href="#" class="sidebar-link" data-section="contacts">
+                    <i class="fas fa-address-book"></i>
+                    <span>Contactos</span>
+                </a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                EpilepsiApp &copy; 2023
+            </div>
+        </nav>
+
+        <!-- Contenido principal -->
+        <main class="main-content" id="main-content">
+            <div class="container">
+                <!-- Dashboard -->
+                <section id="dashboard" class="section active">
+                    <h2>Dashboard Principal</h2>
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card emergency-card" id="dashboard-emergency">
+                            <div class="icon">🚨</div>
+                            <h3>BOTÓN DE EMERGENCIA</h3>
+                            <p>Presiona para enviar alerta con tu ubicación a contactos de emergencia</p>
+                        </div>
+                        <div class="dashboard-card" data-section="crisis">
+                            <div class="icon"><i class="fas fa-file-medical"></i></div>
+                            <h3>Registrar Crisis</h3>
+                        </div>
+                        <div class="dashboard-card" data-section="medication">
+                            <div class="icon"><i class="fas fa-pills"></i></div>
+                            <h3>Medicación</h3>
+                        </div>
+                        <div class="dashboard-card" data-section="history">
+                            <div class="icon"><i class="fas fa-history"></i></div>
+                            <h3>Historial</h3>
+                        </div>
+                        <div class="dashboard-card" data-section="statistics">
+                            <div class="icon"><i class="fas fa-chart-bar"></i></div>
+                            <h3>Estadísticas</h3>
+                        </div>
+                        <div class="dashboard-card" data-section="contacts">
+                            <div class="icon"><i class="fas fa-address-book"></i></div>
+                            <h3>Contactos</h3>
+                        </div>
+                        <!-- Nuevo botón de perfil en el dashboard -->
+                        <div class="dashboard-card" data-section="profile">
+                            <div class="icon"><i class="fas fa-user"></i></div>
+                            <h3>Mi Perfil</h3>
+                        </div>
+                    </div>
+                    
+                    <h3>Acciones Rápidas</h3>
+                    <div class="quick-actions">
+                        <button class="btn" data-section="medication">Agregar Medicamento</button>
+                        <button class="btn btn-success" id="generate-report">Generar Reporte</button>
+                    </div>
+                </section>
+
+                <!-- Registrar Crisis -->
+                <section id="crisis" class="section">
+                    <h2>Registrar Crisis</h2>
+                    <form id="crisis-form">
+                        <div class="form-group">
+                            <label for="crisis-type">Tipo de Crisis</label>
+                            <select id="crisis-type" class="form-control" required>
+                                <option value="">Selecciona un tipo</option>
+                                <option value="focal">Crisis Focal</option>
+                                <option value="generalizada">Crisis Generalizada</option>
+                                <option value="ausencia">Crisis de Ausencia</option>
+                                <option value="tonico-clonica">Crisis Tónico-Clónica</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="crisis-duration">Duración (minutos)</label>
+                            <input type="number" id="crisis-duration" class="form-control" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="crisis-symptoms">Síntomas</label>
+                            <textarea id="crisis-symptoms" class="form-control" rows="4" placeholder="Describe los síntomas experimentados"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="crisis-triggers">Posibles Desencadenantes</label>
+                            <input type="text" id="crisis-triggers" class="form-control" placeholder="Estrés, falta de sueño, etc.">
+                        </div>
+                        <div class="form-group">
+                            <label for="crisis-date">Fecha y Hora</label>
+                            <input type="datetime-local" id="crisis-date" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn">Guardar Registro</button>
+                    </form>
+                </section>
+
+                <!-- Gestión de Medicación -->
+                <section id="medication" class="section">
+                    <h2>Gestión de Medicación</h2>
+                    
+                    <div class="quick-actions">
+                        <button class="btn" id="add-medication-btn">Agregar Medicamento</button>
+                    </div>
+                    
+                    <h3>Medicamentos Activos</h3>
+                    <div id="medication-list">
+                        <!-- Los medicamentos se cargarán dinámicamente aquí -->
+                    </div>
+                    
+                    <!-- Formulario para agregar medicamento (inicialmente oculto) -->
+                    <div id="add-medication-form" style="display: none; margin-top: 20px;">
+                        <h3>Agregar Nuevo Medicamento</h3>
+                        <form id="medication-form">
+                            <div class="form-group">
+                                <label for="med-name">Nombre del Medicamento</label>
+                                <input type="text" id="med-name" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="med-dose">Dosis</label>
+                                <input type="text" id="med-dose" class="form-control" placeholder="Ej: 500mg" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="med-frequency">Frecuencia</label>
+                                <select id="med-frequency" class="form-control" required>
+                                    <option value="">Selecciona frecuencia</option>
+                                    <option value="daily">Diario</option>
+                                    <option value="twice-daily">Dos veces al día</option>
+                                    <option value="three-times">Tres veces al día</option>
+                                    <option value="weekly">Semanal</option>
+                                    <option value="as-needed">Según necesidad</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="med-times">Horarios</label>
+                                <input type="text" id="med-times" class="form-control" placeholder="Ej: 8:00, 14:00, 20:00">
+                            </div>
+                            <div class="form-group">
+                                <label for="med-notes">Notas Adicionales</label>
+                                <textarea id="med-notes" class="form-control" rows="3"></textarea>
+                            </div>
+                            <button type="submit" class="btn">Guardar Medicamento</button>
+                            <button type="button" class="btn btn-warning" id="cancel-medication">Cancelar</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Historial -->
+                <section id="history" class="section">
+                    <h2>Historial</h2>
+                    
+                    <div class="quick-actions">
+                        <button class="btn" data-filter="all">Todos</button>
+                        <button class="btn" data-filter="crisis">Crisis</button>
+                        <button class="btn" data-filter="medication">Medicación</button>
+                        <button class="btn" data-filter="emergency">Emergencias</button>
+                    </div>
+                    
+                    <div id="history-list">
+                        <!-- Los registros se cargarán dinámicamente aquí -->
+                    </div>
+                </section>
+
+                <!-- Estadísticas -->
+                <section id="statistics" class="section">
+                    <h2>Estadísticas</h2>
+                    
+                    <div class="quick-actions">
+                        <button class="btn" id="export-data">Exportar Datos</button>
+                    </div>
+                    
+                    <h3>Frecuencia de Crisis</h3>
+                    <div class="chart-container">
+                        <p>Gráfico de frecuencia de crisis - Datos de ejemplo</p>
+                    </div>
+                    
+                    <h3>Cumplimiento de Medicación</h3>
+                    <div class="chart-container">
+                        <p>Gráfico de cumplimiento de medicación - Datos de ejemplo</p>
+                    </div>
+                    
+                    <h3>Generar Reportes</h3>
+                    <div class="report-options">
+                        <div class="report-option" data-format="pdf">
+                            <i class="fas fa-file-pdf"></i>
+                            <h4>Reporte PDF</h4>
+                            <p>Generar reporte en formato PDF</p>
+                        </div>
+                        <div class="report-option" data-format="csv">
+                            <i class="fas fa-file-csv"></i>
+                            <h4>Reporte CSV</h4>
+                            <p>Generar reporte en formato CSV</p>
+                        </div>
+                        <div class="report-option" data-format="json">
+                            <i class="fas fa-file-code"></i>
+                            <h4>Reporte JSON</h4>
+                            <p>Generar reporte en formato JSON</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Contactos -->
+                <section id="contacts" class="section">
+                    <h2>Contactos</h2>
+                    
+                    <div class="contacts-grid">
+                        <div class="contact-card">
+                            <h3><i class="fas fa-user-md"></i> Contacto Médico</h3>
+                            <div class="contact-info">
+                                <p><strong>Nombre:</strong> Dr. Roberto Martínez</p>
+                                <p><strong>Especialidad:</strong> Neurólogo</p>
+                                <p><strong>Teléfono:</strong> +34 912 345 678</p>
+                                <p><strong>Email:</strong> r.martinez@hospital.es</p>
+                                <p><strong>Dirección:</strong> Calle Médica 123, Madrid</p>
+                            </div>
+                            <button class="btn">Editar Información</button>
+                        </div>
+                        
+                        <div class="contact-card">
+                            <h3><i class="fas fa-phone-alt"></i> Contactos de Emergencia</h3>
+                            <div id="emergency-contacts-list">
+                                <!-- Los contactos de emergencia se cargarán dinámicamente aquí -->
+                            </div>
+                            <button class="btn" id="add-emergency-contact">Agregar Contacto</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Perfil -->
+                <section id="profile" class="section">
+                    <h2>Perfil del Usuario</h2>
+                    
+                    <form id="profile-form">
+                        <div class="form-group">
+                            <label for="user-name">Nombre Completo</label>
+                            <input type="text" id="user-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-email">Correo Electrónico</label>
+                            <input type="email" id="user-email" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-phone">Teléfono</label>
+                            <input type="tel" id="user-phone" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-birthdate">Fecha de Nacimiento</label>
+                            <input type="date" id="user-birthdate" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-condition">Tipo de Epilepsia</label>
+                            <input type="text" id="user-condition" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-allergies">Alergias</label>
+                            <textarea id="user-allergies" class="form-control" rows="3"></textarea>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <button type="submit" class="btn">Guardar Cambios</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Botón de emergencia flotante -->
+    <button class="emergency-btn small" id="emergency-button">
+        <div class="emergency-icon">🚨</div>
+        <span>EMERGENCIA</span>
+    </button>
+
+    <!-- Modal de confirmación de emergencia -->
+    <div class="modal" id="emergency-modal">
+        <div class="modal-content">
+            <h3>¿Activar Alerta de Emergencia?</h3>
+            <p>Se enviará tu ubicación actual a tus contactos de emergencia.</p>
+            <div class="modal-buttons">
+                <button class="btn" id="confirm-emergency">Sí, Activar</button>
+                <button class="btn btn-warning" id="cancel-emergency">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registrado con éxito: ', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('Error al registrar ServiceWorker: ', error);
+                    });
+            });
+        }
+
+        // Datos de ejemplo para la aplicación
+        const sampleData = {
+            user: {
+                name: "María González",
+                email: "maria.gonzalez@ejemplo.com",
+                phone: "+34 612 345 678",
+                birthdate: "1985-05-15",
+                condition: "Epilepsia Focal",
+                allergies: "Ninguna conocida"
+            },
+            emergencyContacts: [
+                { name: "Juan González", phone: "+34 600 123 456", relationship: "Esposo" },
+                { name: "Ana Rodríguez", phone: "+34 611 222 333", relationship: "Hermana" }
+            ],
+            medications: [
+                { id: 1, name: "Levetiracetam", dose: "500mg", frequency: "twice-daily", times: "8:00, 20:00", notes: "Tomar con alimentos" },
+                { id: 2, name: "Lamotrigine", dose: "100mg", frequency: "daily", times: "22:00", notes: "" }
+            ],
+            history: [
+                { type: "crisis", date: "2023-10-15T14:30", description: "Crisis Focal - 5 minutos", details: "Síntomas: Mareo, visión borrosa" },
+                { type: "medication", date: "2023-10-15T08:00", description: "Levetiracetam 500mg", details: "Tomado" },
+                { type: "medication", date: "2023-10-14T20:00", description: "Levetiracetam 500mg", details: "Tomado" },
+                { type: "crisis", date: "2023-10-12T10:15", description: "Crisis Generalizada - 3 minutos", details: "Síntomas: Pérdida de conciencia, convulsiones" },
+                { type: "emergency", date: "2023-10-05T16:45", description: "Alerta de Emergencia Activada", details: "Ubicación enviada a contactos" }
+            ]
+        };
+
+        // Elementos DOM
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+        const profilePhoto = document.querySelector('.profile-photo');
+        const sections = document.querySelectorAll('.section');
+        const dashboardCards = document.querySelectorAll('.dashboard-card');
+        const quickActionBtns = document.querySelectorAll('.quick-actions .btn');
+        const emergencyBtn = document.getElementById('emergency-button');
+        const dashboardEmergencyBtn = document.getElementById('dashboard-emergency');
+        const emergencyModal = document.getElementById('emergency-modal');
+        const confirmEmergency = document.getElementById('confirm-emergency');
+        const cancelEmergency = document.getElementById('cancel-emergency');
+        const addMedicationBtn = document.getElementById('add-medication-btn');
+        const addMedicationForm = document.getElementById('add-medication-form');
+        const cancelMedication = document.getElementById('cancel-medication');
+        const addEmergencyContactBtn = document.getElementById('add-emergency-contact');
+        const generateReportBtn = document.getElementById('generate-report');
+        const exportDataBtn = document.getElementById('export-data');
+        const historyFilters = document.querySelectorAll('#history .quick-actions .btn');
+        const reportOptions = document.querySelectorAll('.report-option');
+
+        // Función para mostrar/ocultar sidebar
+        function toggleSidebar(show) {
+            if (show) {
+                sidebar.classList.add('active');
+                mainContent.classList.add('with-sidebar');
+            } else {
+                sidebar.classList.remove('active');
+                mainContent.classList.remove('with-sidebar');
+            }
+        }
+
+        // Función para mostrar/ocultar botón de emergencia pequeño
+        function toggleEmergencyButton(show) {
+            if (show) {
+                emergencyBtn.classList.add('visible');
+            } else {
+                emergencyBtn.classList.remove('visible');
+            }
+        }
+
+        // Navegación entre secciones
+        function showSection(sectionId) {
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            sidebarLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-section') === sectionId) {
+                    link.classList.add('active');
+                }
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Mostrar sidebar si no estamos en el dashboard
+            if (sectionId === 'dashboard') {
+                toggleSidebar(false);
+                toggleEmergencyButton(false); // Ocultar botón de emergencia pequeño
+            } else {
+                toggleSidebar(true);
+                toggleEmergencyButton(true); // Mostrar botón de emergencia pequeño
+            }
+        }
+
+        // Event listeners para navegación
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const sectionId = link.getAttribute('data-section');
+                showSection(sectionId);
+            });
+        });
+
+        profilePhoto.addEventListener('click', () => {
+            showSection('profile');
+        });
+
+        dashboardCards.forEach(card => {
+            if (card.id !== 'dashboard-emergency') {
+                card.addEventListener('click', () => {
+                    const sectionId = card.getAttribute('data-section');
+                    showSection(sectionId);
+                });
+            }
+        });
+
+        quickActionBtns.forEach(btn => {
+            if (btn.hasAttribute('data-section')) {
+                btn.addEventListener('click', () => {
+                    const sectionId = btn.getAttribute('data-section');
+                    showSection(sectionId);
+                });
+            }
+        });
+
+        // Funcionalidad del botón de emergencia
+        function activateEmergency() {
+            emergencyModal.classList.add('active');
+        }
+
+        emergencyBtn.addEventListener('click', activateEmergency);
+        dashboardEmergencyBtn.addEventListener('click', activateEmergency);
+
+        confirmEmergency.addEventListener('click', () => {
+            // Simular envío de alerta de emergencia
+            alert('Alerta de emergencia enviada. Tu ubicación ha sido compartida con tus contactos.');
+            emergencyModal.classList.remove('active');
+            
+            // Registrar el evento en el historial
+            const now = new Date();
+            const emergencyEvent = {
+                type: "emergency",
+                date: now.toISOString(),
+                description: "Alerta de Emergencia Activada",
+                details: "Ubicación enviada a contactos"
+            };
+            
+            sampleData.history.unshift(emergencyEvent);
+            updateHistoryList();
+        });
+
+        cancelEmergency.addEventListener('click', () => {
+            emergencyModal.classList.remove('active');
+        });
+
+        // Gestión de medicación
+        addMedicationBtn.addEventListener('click', () => {
+            addMedicationForm.style.display = 'block';
+        });
+
+        cancelMedication.addEventListener('click', () => {
+            addMedicationForm.style.display = 'none';
+            document.getElementById('medication-form').reset();
+        });
+
+        document.getElementById('medication-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('med-name').value;
+            const dose = document.getElementById('med-dose').value;
+            const frequency = document.getElementById('med-frequency').value;
+            const times = document.getElementById('med-times').value;
+            const notes = document.getElementById('med-notes').value;
+            
+            // Crear nuevo medicamento
+            const newMedication = {
+                id: sampleData.medications.length + 1,
+                name,
+                dose,
+                frequency,
+                times,
+                notes
+            };
+            
+            sampleData.medications.push(newMedication);
+            updateMedicationList();
+            
+            // Ocultar formulario y resetear
+            addMedicationForm.style.display = 'none';
+            document.getElementById('medication-form').reset();
+            
+            alert('Medicamento agregado correctamente');
+        });
+
+        // Gestión de contactos de emergencia
+        addEmergencyContactBtn.addEventListener('click', () => {
+            const name = prompt("Nombre del contacto:");
+            const phone = prompt("Teléfono del contacto:");
+            const relationship = prompt("Relación:");
+            
+            if (name && phone) {
+                const newContact = {
+                    name,
+                    phone,
+                    relationship: relationship || "Contacto"
+                };
+                
+                sampleData.emergencyContacts.push(newContact);
+                updateEmergencyContacts();
+                alert('Contacto agregado correctamente');
+            }
+        });
+
+        // Generar reporte
+        generateReportBtn.addEventListener('click', () => {
+            alert('Reporte generado. Puedes descargarlo en formato PDF, CSV o JSON.');
+        });
+
+        // Exportar datos
+        exportDataBtn.addEventListener('click', () => {
+            alert('Datos exportados correctamente.');
+        });
+
+        // Generar reportes específicos
+        reportOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                const format = option.getAttribute('data-format');
+                alert(`Generando reporte en formato ${format.toUpperCase()}. El archivo estará listo para descargar en unos segundos.`);
+            });
+        });
+
+        // Filtrar historial
+        historyFilters.forEach(filter => {
+            filter.addEventListener('click', () => {
+                const filterType = filter.getAttribute('data-filter');
+                filterHistory(filterType);
+            });
+        });
+
+        // Funciones para actualizar la interfaz
+        function updateMedicationList() {
+            const medicationList = document.getElementById('medication-list');
+            medicationList.innerHTML = '';
+            
+            sampleData.medications.forEach(med => {
+                const medItem = document.createElement('div');
+                medItem.className = 'list-item';
+                medItem.innerHTML = `
+                    <div>
+                        <strong>${med.name}</strong> - ${med.dose}<br>
+                        <small>${getFrequencyText(med.frequency)} - ${med.times}</small>
+                        ${med.notes ? `<br><small>Notas: ${med.notes}</small>` : ''}
+                    </div>
+                    <div class="list-actions">
+                        <button class="mark-taken" data-id="${med.id}">✅</button>
+                        <button class="mark-omitted" data-id="${med.id}">❌</button>
+                        <button class="edit-med" data-id="${med.id}">✏️</button>
+                    </div>
+                `;
+                medicationList.appendChild(medItem);
+            });
+            
+            // Añadir event listeners para los botones de acción
+            document.querySelectorAll('.mark-taken').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const medId = parseInt(btn.getAttribute('data-id'));
+                    markMedicationAsTaken(medId);
+                });
+            });
+            
+            document.querySelectorAll('.mark-omitted').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const medId = parseInt(btn.getAttribute('data-id'));
+                    markMedicationAsOmitted(medId);
+                });
+            });
+        }
+
+        function getFrequencyText(frequency) {
+            const frequencies = {
+                'daily': 'Diario',
+                'twice-daily': 'Dos veces al día',
+                'three-times': 'Tres veces al día',
+                'weekly': 'Semanal',
+                'as-needed': 'Según necesidad'
+            };
+            return frequencies[frequency] || frequency;
+        }
+
+        function markMedicationAsTaken(medId) {
+            const med = sampleData.medications.find(m => m.id === medId);
+            if (med) {
+                const now = new Date();
+                const medEvent = {
+                    type: "medication",
+                    date: now.toISOString(),
+                    description: `${med.name} ${med.dose}`,
+                    details: "Tomado"
+                };
+                
+                sampleData.history.unshift(medEvent);
+                updateHistoryList();
+                alert(`${med.name} marcado como tomado`);
+            }
+        }
+
+        function markMedicationAsOmitted(medId) {
+            const med = sampleData.medications.find(m => m.id === medId);
+            if (med) {
+                const now = new Date();
+                const medEvent = {
+                    type: "medication",
+                    date: now.toISOString(),
+                    description: `${med.name} ${med.dose}`,
+                    details: "Omitido"
+                };
+                
+                sampleData.history.unshift(medEvent);
+                updateHistoryList();
+                alert(`${med.name} marcado como omitido`);
+            }
+        }
+
+        function updateHistoryList() {
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+            
+            sampleData.history.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'list-item';
+                
+                let icon = '📅';
+                if (item.type === 'crisis') icon = '⚠️';
+                if (item.type === 'medication') icon = '💊';
+                if (item.type === 'emergency') icon = '🚨';
+                
+                const date = new Date(item.date);
+                const formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+                
+                historyItem.innerHTML = `
+                    <div>
+                        <span style="font-size: 1.2em; margin-right: 10px;">${icon}</span>
+                        <strong>${item.description}</strong><br>
+                        <small>${formattedDate}</small>
+                        ${item.details ? `<br><small>${item.details}</small>` : ''}
+                    </div>
+                `;
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        function filterHistory(filterType) {
+            const historyItems = document.querySelectorAll('#history-list .list-item');
+            
+            historyItems.forEach(item => {
+                const icon = item.querySelector('span').textContent;
+                let itemType = 'all';
+                
+                if (icon === '⚠️') itemType = 'crisis';
+                if (icon === '💊') itemType = 'medication';
+                if (icon === '🚨') itemType = 'emergency';
+                
+                if (filterType === 'all' || filterType === itemType) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function updateEmergencyContacts() {
+            const contactsContainer = document.getElementById('emergency-contacts-list');
+            contactsContainer.innerHTML = '';
+            
+            sampleData.emergencyContacts.forEach((contact, index) => {
+                const contactItem = document.createElement('div');
+                contactItem.className = 'contact-info';
+                contactItem.innerHTML = `
+                    <p><strong>Nombre:</strong> ${contact.name}</p>
+                    <p><strong>Teléfono:</strong> ${contact.phone}</p>
+                    <p><strong>Relación:</strong> ${contact.relationship}</p>
+                    <button class="btn btn-warning" style="margin-top: 10px;" data-index="${index}">Eliminar</button>
+                `;
+                contactsContainer.appendChild(contactItem);
+            });
+            
+            // Añadir event listeners para eliminar contactos
+            document.querySelectorAll('#emergency-contacts-list .btn-warning').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const index = parseInt(btn.getAttribute('data-index'));
+                    sampleData.emergencyContacts.splice(index, 1);
+                    updateEmergencyContacts();
+                });
+            });
+        }
+
+        function loadUserProfile() {
+            document.getElementById('user-name').value = sampleData.user.name;
+            document.getElementById('user-email').value = sampleData.user.email;
+            document.getElementById('user-phone').value = sampleData.user.phone;
+            document.getElementById('user-birthdate').value = sampleData.user.birthdate;
+            document.getElementById('user-condition').value = sampleData.user.condition;
+            document.getElementById('user-allergies').value = sampleData.user.allergies;
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            updateMedicationList();
+            updateHistoryList();
+            updateEmergencyContacts();
+            loadUserProfile();
+            // Inicialmente ocultamos la barra lateral y el botón de emergencia pequeño
+            toggleSidebar(false);
+            toggleEmergencyButton(false);
+        });
+
+        // Manejo del formulario de perfil
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Actualizar datos del usuario
+            sampleData.user.name = document.getElementById('user-name').value;
+            sampleData.user.email = document.getElementById('user-email').value;
+            sampleData.user.phone = document.getElementById('user-phone').value;
+            sampleData.user.birthdate = document.getElementById('user-birthdate').value;
+            sampleData.user.condition = document.getElementById('user-condition').value;
+            sampleData.user.allergies = document.getElementById('user-allergies').value;
+            
+            alert('Perfil actualizado correctamente');
+        });
+
+        // Manejo del formulario de crisis
+        document.getElementById('crisis-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const type = document.getElementById('crisis-type').value;
+            const duration = document.getElementById('crisis-duration').value;
+            const symptoms = document.getElementById('crisis-symptoms').value;
+            const triggers = document.getElementById('crisis-triggers').value;
+            const date = document.getElementById('crisis-date').value;
+            
+            const typeText = document.getElementById('crisis-type').options[document.getElementById('crisis-type').selectedIndex].text;
+            
+            const crisisEvent = {
+                type: "crisis",
+                date: date || new Date().toISOString(),
+                description: `${typeText} - ${duration} minutos`,
+                details: `Síntomas: ${symptoms}${triggers ? ` | Desencadenantes: ${triggers}` : ''}`
+            };
+            
+            sampleData.history.unshift(crisisEvent);
+            updateHistoryList();
+            
+            document.getElementById('crisis-form').reset();
+            alert('Crisis registrada correctamente');
+        });
+    </script>
+</body>
+</html>
